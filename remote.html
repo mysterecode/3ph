@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B1326" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Télécommande PACTE — Livrable 2 (HESTIM)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0B1326;
+      --surface: #131F3A;
+      --surface-2: #1A294B;
+      --border: rgba(148, 168, 214, 0.16);
+      --text: #F5F8FF;
+      --text-soft: #B8C4DF;
+      --text-muted: #7F8FB3;
+      --klein: #4664F5;
+      --klein-bright: #6882FF;
+      --teal: #12B8B0;
+      --amber: #F59E0B;
+      --rose: #F43F5E;
+      --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      background:
+        radial-gradient(ellipse at 15% 0%, rgba(70, 100, 245, 0.22), transparent 45%),
+        radial-gradient(ellipse at 90% 100%, rgba(18, 184, 176, 0.14), transparent 42%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      touch-action: manipulation;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      min-width: 0;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: max(14px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom)) 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(19, 31, 58, 0.9);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-soft);
+      min-width: 0;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 0 3px rgba(18, 184, 176, 0.2);
+      flex-shrink: 0;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .status-pill.syncing .status-dot {
+      background: var(--klein-bright);
+      box-shadow: 0 0 0 3px rgba(104, 130, 255, 0.25);
+    }
+
+    .status-pill.offline .status-dot {
+      background: var(--rose);
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.25);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: rgba(19, 31, 58, 0.9);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-family: var(--font-sans);
+      font-size: 11.8px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .prog-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .prog-fill {
+      height: 100%;
+      width: 7.69%;
+      background: linear-gradient(90deg, var(--klein) 0%, var(--teal) 100%);
+      transition: width 0.25s ease;
+    }
+
+    .slide-card {
+      width: 100%;
+      min-width: 0;
+      background: linear-gradient(160deg, rgba(24, 38, 72, 0.95) 0%, rgba(16, 26, 50, 0.95) 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px 16px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .slide-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .slide-num {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: #FFFFFF;
+    }
+
+    .slide-num span {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .timer-badge {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--teal);
+      cursor: pointer;
+    }
+
+    .timer-badge.warn { color: var(--amber); border-color: rgba(245, 158, 11, 0.4); }
+    .timer-badge.over { color: var(--rose); border-color: rgba(244, 63, 94, 0.45); }
+
+    .speaker-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      align-self: flex-start;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(70, 100, 245, 0.16);
+      color: #A5B8FF;
+      border: 1px solid rgba(104, 130, 255, 0.3);
+    }
+
+    .speaker-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .slide-title {
+      font-family: var(--font-display);
+      font-size: 18.5px;
+      font-weight: 800;
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+    }
+
+    .next-preview {
+      font-size: 12px;
+      color: var(--text-muted);
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .next-preview strong {
+      color: var(--text-soft);
+    }
+
+    .vol-hint {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 11px;
+      background: rgba(19, 31, 58, 0.68);
+      border: 1px solid var(--border);
+      font-size: 11.2px;
+      color: var(--text-muted);
+    }
+
+    .vol-hint strong {
+      color: var(--text-soft);
+      font-weight: 600;
+    }
+
+    .vol-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-soft);
+      flex-shrink: 0;
+    }
+
+    .vol-badge.on {
+      background: rgba(18, 184, 176, 0.18);
+      color: #6CEAE2;
+    }
+
+    .notes-box {
+      width: 100%;
+      min-width: 0;
+      background: rgba(19, 31, 58, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 15px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-height: 110px;
+    }
+
+    .notes-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--text-muted);
+    }
+
+    .notes-content {
+      font-size: 13.8px;
+      line-height: 1.56;
+      color: #DCE5F7;
+      overflow-y: auto;
+    }
+
+    .notes-box.collapsed {
+      flex: 0;
+      min-height: 0;
+    }
+
+    .notes-box.collapsed .notes-content {
+      display: none;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 34% 1fr;
+      gap: 11px;
+      margin-top: auto;
+    }
+
+    .ctrl-btn {
+      border: none;
+      border-radius: 18px;
+      min-height: 84px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      touch-action: manipulation;
+      user-select: none;
+      transition: transform 0.1s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .ctrl-btn:active:not(:disabled),
+    .ctrl-btn.flash {
+      transform: scale(0.96);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .ctrl-prev {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+      font-size: 15px;
+    }
+
+    .ctrl-next {
+      background: linear-gradient(135deg, #4664F5 0%, #2D4AE0 60%, #12B8B0 135%);
+      color: #FFFFFF;
+      font-size: 21px;
+      letter-spacing: -0.01em;
+      box-shadow: 0 14px 34px rgba(70, 100, 245, 0.42);
+    }
+
+    .ctrl-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      opacity: 0.82;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .blind-pad {
+      position: fixed;
+      inset: 0;
+      background: #060B17;
+      z-index: 150;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: max(22px, env(safe-area-inset-top)) 22px max(28px, env(safe-area-inset-bottom)) 22px;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .blind-pad.open {
+      display: flex;
+    }
+
+    .blind-zone {
+      flex: 1;
+      width: 100%;
+      margin: 16px 0;
+      border: 1.5px dashed rgba(104, 130, 255, 0.32);
+      border-radius: 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+      padding: 24px;
+      background: radial-gradient(circle at 50% 50%, rgba(70, 100, 245, 0.12), transparent 68%);
+    }
+
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 22, 0.78);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .sheet-backdrop.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 84dvh;
+      background: #121E38;
+      border-top: 1px solid rgba(148, 168, 214, 0.25);
+      border-radius: 22px 22px 0 0;
+      padding: 18px 16px max(22px, env(safe-area-inset-bottom)) 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sheet-title {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .grid-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .grid-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 11px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .grid-item.active {
+      border-color: var(--klein-bright);
+      background: rgba(70, 100, 245, 0.2);
+    }
+
+    .grid-item .g-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--teal);
+      font-weight: 700;
+    }
+
+    .grid-item .g-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-top: 3px;
+      line-height: 1.25;
+    }
+
+    .grid-item .g-sp {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .btn-action {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .btn-action.primary {
+      background: var(--klein);
+      border-color: var(--klein-bright);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="status-pill" id="statusPill">
+        <span class="status-dot"></span>
+        <span id="statusText">Connexion...</span>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btnBlind" type="button" title="Mode tactile sans regarder l'écran">Mode Poche</button>
+        <button class="icon-btn" id="btnGrid" type="button">Slides (13)</button>
+        <button class="icon-btn" id="btnOptions" type="button" aria-label="Options">⚙️</button>
+      </div>
+    </header>
+
+    <div class="prog-track" aria-hidden="true">
+      <div class="prog-fill" id="progFill"></div>
+    </div>
+
+    <section class="slide-card">
+      <div class="slide-meta">
+        <div class="slide-num" id="slideNum">01 <span>/ 13</span></div>
+        <button class="timer-badge" id="timerBadge" type="button" title="Toucher pour remettre le chrono à zéro">⏱ 00:00</button>
+      </div>
+      <div class="speaker-tag" id="speakerTag">
+        <span class="speaker-dot"></span>
+        <span id="speakerName">Fahd SOULEYMANE</span>
+      </div>
+      <h1 class="slide-title" id="slideTitle">Page de titre</h1>
+      <div class="next-preview" id="nextPreview">Suivante : <strong>02 — Contexte &amp; Objectifs</strong></div>
+    </section>
+
+    <div class="vol-hint" id="volHintBox">
+      <span><strong>Touches Volume :</strong> Vol + (Suivant) · Vol − (Préc.)</span>
+      <span class="vol-badge on" id="volStatusBadge">ACTIF</span>
+    </div>
+
+    <section class="notes-box" id="notesBox">
+      <div class="notes-header">
+        <span>Script oral (45–60 s)</span>
+        <button class="icon-btn" id="btnToggleNotes" type="button" style="padding:3px 9px;font-size:10.5px;">Masquer</button>
+      </div>
+      <div class="notes-content" id="notesContent"></div>
+    </section>
+
+    <div class="controls">
+      <button class="ctrl-btn ctrl-prev" id="btnPrev" type="button">
+        <span>← Préc.</span>
+        <span class="ctrl-sub">Vol −</span>
+      </button>
+      <button class="ctrl-btn ctrl-next" id="btnNext" type="button">
+        <span>SUIVANT →</span>
+        <span class="ctrl-sub">Switch Next · Vol +</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="blind-pad" id="blindPad">
+    <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+      <span class="mono" id="blindSlideLabel" style="font-size:14px;font-weight:700;color:#6CEAE2;">Slide 01 / 13</span>
+      <button class="icon-btn" id="btnCloseBlind" type="button">Quitter</button>
+    </div>
+    <div class="blind-zone" id="blindZone">
+      <div style="font-family:var(--font-display);font-size:26px;font-weight:800;color:#FFFFFF;">Toucher n'importe où</div>
+      <div style="font-size:14px;color:var(--text-soft);max-width:260px;line-height:1.5;">
+        <strong>1 appui</strong> = Slide suivante<br/>
+        <strong>Glisser vers la gauche</strong> = Slide précédente<br/>
+        <strong>Vol + / Vol −</strong> = Suivant / Précédent
+      </div>
+      <div class="mono" id="blindTitleLabel" style="font-size:12px;color:var(--text-muted);margin-top:8px;">Page de titre</div>
+    </div>
+    <div style="font-size:11px;color:var(--text-muted);font-family:var(--font-mono);">Idéal pour garder le téléphone en main sans regarder l'écran</div>
+  </div>
+
+  <div class="sheet-backdrop" id="gridSheet">
+    <div class="sheet">
+      <div class="sheet-head">
+        <span class="sheet-title">Aller à une diapositive</span>
+        <button class="icon-btn" id="btnCloseGrid" type="button">Fermer</button>
+      </div>
+      <div class="grid-list" id="gridList"></div>
+    </div>
+  </div>
+
+  <div class="sheet-backdrop" id="optionsSheet">
+    <div class="sheet">
+      <div class="sheet-head">
+        <span class="sheet-title">Options de présentation</span>
+        <button class="icon-btn" id="btnCloseOptions" type="button">Fermer</button>
+      </div>
+      <button class="btn-action primary" id="btnToggleVolumeMode" type="button">Touches Volume &amp; Audio : ACTIVÉES</button>
+      <button class="btn-action" id="btnResetSlide" type="button">Remettre la présentation à la Slide 1</button>
+      <div style="font-size:11.5px;color:var(--text-muted);line-height:1.55;">
+        • <strong>Vol + / Vol −</strong> : change de slide (compatible télécommandes Bluetooth, écouteurs et contrôles média sur écran verrouillé).<br/>
+        • <strong>Mode Poche</strong> : transforme tout l'écran en pavé tactile pour passer à la slide suivante sans baisser les yeux.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const _ep = atob('aHR0cHM6Ly9pbXBhY3RlcHJvLmNvbS8zcGhfcmVtb3RlL2NvbnRyb2wucGhw');
+      const urlParams = new URLSearchParams(window.location.search);
+      const apiUrl = urlParams.get('_ep') || _ep;
+      try { localStorage.removeItem('pacte_remote_api'); } catch (e) {}
+
+      const SLIDES = [
+  {
+    "slide": 1,
+    "speaker": "Fahd SOULEYMANE",
+    "title": "Page de titre",
+    "notes": "Bonjour à toutes et à tous, merci de nous accueillir pour la présentation de mi-parcours de notre projet PACTE de 4e année à HESTIM. Notre équipe — composée de Mahdi Mohamed Abdi, Sylla Abdillahi, ILBOUDO Leïla Chérifatou et moi-même, Fahd SOULEYMANE — travaille sur la classification d'objets routiers par Machine Learning pour les véhicules autonomes. L'objectif aujourd'hui est de vous montrer comment nous avons construit, de bout en bout, un pipeline rigoureux allant de la collecte filtrée d'images réelles jusqu'à l'évaluation finale sur un jeu de test indépendant. Nous allons structurer cette soutenance en quatre temps : d'abord le contexte et la collecte des données, ensuite l'analyse et le rééquilibrage, puis l'ingénierie des variables et la comparaison des modèles, et enfin l'évaluation critique et nos perspectives pour le Livrable 3."
+  },
+  {
+    "slide": 2,
+    "speaker": "Fahd SOULEYMANE",
+    "title": "Contexte & Objectifs",
+    "notes": "Pour qu'un véhicule autonome prenne des décisions sûres en milieu urbain, sa brique de perception doit distinguer de manière fiable des usagers très différents : voitures, bus, mais aussi usagers vulnérables comme les piétons, les cyclistes et les motocyclistes. Pour ce Livrable 2 de mi-parcours, nous nous sommes fixé trois objectifs clairs : bâtir un jeu de données propre et représentatif de la route, mettre en place un protocole expérimental sans biais, et comparer méthodiquement trois familles de modèles classiques — SVM, Random Forest et k-NN. Cette démarche en cinq étapes nous permet d'obtenir une référence robuste et parfaitement maîtrisée, sur laquelle nous nous appuierons pour les optimisations avancées du Livrable 3."
+  },
+  {
+    "slide": 3,
+    "speaker": "Fahd SOULEYMANE",
+    "title": "Open Images V7 & Filtrage",
+    "notes": "La qualité d'un modèle de vision dépend avant tout de la pertinence de ses données. Nous avons initialement envisagé MIO-TCD, mais ses images proviennent de caméras de surveillance placées en hauteur, ce qui ne correspond pas à la perspective embarquée d'une voiture. Nous avons donc basculé vers les parties validation et test de Google Open Images V7, annotées manuellement et prises au niveau de la route. Afin d'éliminer tout bruit, nous avons appliqué un filtrage strict : suppression de milliers d'objets coupés ou occultés, retrait de 1 131 vélos vides pour ne garder que de vrais cyclistes, exclusion des vans dans la classe bus et des casques isolés pour les piétons, avec un plafond de deux objets par classe et par photo. Nous aboutissons ainsi à 2 244 vignettes propres, sans aucune image corrompue ni inférieure à 40 pixels ; je passe la parole à Mahdi pour leur analyse descriptive."
+  },
+  {
+    "slide": 4,
+    "speaker": "Mahdi Mohamed Abdi",
+    "title": "Analyse descriptive",
+    "notes": "Merci Fahd. L'analyse descriptive de nos 2 244 images met immédiatement en évidence deux caractéristiques majeures du jeu de données. Premièrement, un déséquilibre de classes réaliste mais marqué : la classe voiture domine avec 1 000 images, soit près de 45 % du total, tandis que les piétons ne représentent que 240 images, soit 10,7 %. Deuxièmement, l'étude des proportions révèle un signal géométrique très fort : les véhicules longs comme les voitures et les bus ont un ratio largeur sur hauteur médian supérieur à 1,5, alors que les piétons sont très verticaux avec un ratio de 0,41, et les cyclistes se situent à 0,74. C'est précisément cette observation qui nous a conduits à conserver le ratio L/H comme variable dédiée avant le redimensionnement."
+  },
+  {
+    "slide": 5,
+    "speaker": "Mahdi Mohamed Abdi",
+    "title": "Prétraitement & Anti-fuite",
+    "notes": "Avant toute modélisation, nous avons uniformisé toutes les vignettes au format 64 par 64 pixels et normalisé leurs valeurs entre 0 et 1, tout en conservant séparément leur ratio largeur sur hauteur d'origine. Mais le point méthodologique le plus critique de cette étape concerne la séparation des données : plusieurs vignettes pouvant provenir d'une même scène de rue, un découpage aléatoire classique aurait créé une fuite de données entre l'entraînement et l'évaluation. Pour l'éviter, nous avons utilisé StratifiedGroupKFold en groupant strictement par identifiant de photo d'origine. Nous obtenons ainsi 1 591 images d'entraînement, 330 de validation et 323 de test, avec zéro photo partagée entre les trois ensembles."
+  },
+  {
+    "slide": 6,
+    "speaker": "Mahdi Mohamed Abdi",
+    "title": "Rééquilibrage (Validation)",
+    "notes": "Pour traiter le déséquilibre des classes sans biaiser l'évaluation, nous avons comparé quatre stratégies sur notre jeu de validation de 330 images, en utilisant le F1-score macro comme critère principal. Sans rééquilibrage, le modèle plafonne à un F1 macro de 0,6905, et SMOTE n'apporte aucune amélioration à 0,6891 car l'interpolation de vecteurs en haute dimension crée des exemples visuellement artificiels. La pondération class_weight='balanced' fait progresser le F1 à 0,7444, mais c'est l'augmentation d'images appliquée uniquement au jeu d'entraînement qui s'impose nettement avec un F1 macro de 0,8034 et 84,55 % d'accuracy. Je cède maintenant la parole à Sylla pour l'extraction de variables et la comparaison des modèles."
+  },
+  {
+    "slide": 7,
+    "speaker": "Sylla Abdillahi",
+    "title": "Extraction 1 815 variables",
+    "notes": "Merci Mahdi. En Machine Learning classique, la performance dépend directement de la richesse des descripteurs visuels extraits des images. Plutôt que de nous limiter aux pixels bruts, nous avons combiné quatre familles de variables complémentaires pour un total de 1 815 caractéristiques par image. L'essentiel provient des descripteurs HOG, soit 1 764 variables qui capturent précisément les contours et la silhouette de chaque usager. Nous y avons ajouté 26 variables LBP pour les textures locales, 24 variables d'histogrammes HSV pour l'information colorimétrique, ainsi que le ratio largeur sur hauteur d'origine pour préserver la géométrie réelle de l'objet."
+  },
+  {
+    "slide": 8,
+    "speaker": "Sylla Abdillahi",
+    "title": "Sélection de variables",
+    "notes": "Disposer de 1 815 variables pose un défi classique : certaines composantes sont redondantes ou bruitées, ce qui alourdit les temps de calcul et peut favoriser le surapprentissage. Nous avons donc confronté trois techniques de réduction de dimensionnalité à notre jeu complet. La première, RF Importance, sélectionne les 908 variables jugées les plus informatives par une forêt aléatoire, divisant la dimension par deux. La deuxième, l'ACP à 95 % de variance expliquée, compresse l'espace à 422 composantes orthogonales, tandis que SelectKBest retient de manière encore plus agressive les 300 variables statistiquement les plus corrélées aux classes. Voyons maintenant l'impact concret de ces choix sur nos trois modèles."
+  },
+  {
+    "slide": 9,
+    "speaker": "Sylla Abdillahi",
+    "title": "Comparaison des 3 modèles",
+    "notes": "En croisant nos trois algorithmes — SVM, Random Forest et k-NN — avec nos quatre représentations de variables, un résultat très net se dégage : le SVM domine systématiquement les deux autres familles, grâce à sa capacité à séparer efficacement des vecteurs HOG de grande dimension. Surtout, notre modèle champion — le SVM combiné à la sélection RF Importance sur 908 variables — atteint un F1 macro de 0,8050, légèrement supérieur aux 0,8034 obtenus avec l'ensemble des 1 815 variables, tout en divisant le temps d'entraînement par trois, de 61,2 secondes à 20,7 secondes. Notons également que le SVM avec PCA à 422 composantes offre un compromis vitesse très intéressant à 11,5 secondes pour un F1 proche de 0,7893. Je laisse maintenant Leïla présenter l'évaluation finale sur le jeu de test."
+  },
+  {
+    "slide": 10,
+    "speaker": "ILBOUDO Leïla Chérifatou",
+    "title": "Évaluation Test & Matrice",
+    "notes": "Merci Sylla. Nous avons enfin évalué notre modèle retenu — le SVM avec 908 variables RF Importance — sur les 323 images du jeu de test qu'il n'avait jamais rencontrées. Les résultats confirment une très bonne généralisation : nous obtenons 82,66 % d'accuracy, 80,36 % de précision, 78,05 % de rappel et un F1-score macro de 0,7868, très proche du score de validation. La matrice de confusion montre que les grands véhicules sont remarquablement bien reconnus, avec un F1 de 0,93 pour les voitures et 0,86 pour les bus. Les piétons atteignent 0,75, tandis que les scores les plus bas concernent les cyclistes à 0,72 et les motos à 0,67, ce qui nous amène à examiner de près nos erreurs."
+  },
+  {
+    "slide": 11,
+    "speaker": "ILBOUDO Leïla Chérifatou",
+    "title": "Analyse des 56 erreurs",
+    "notes": "Au total, le modèle commet 56 erreurs sur les 323 images du jeu de test. L'inspection visuelle de ces cas ratés est très instructive : la première source de confusion concerne les deux-roues avec conducteur, c'est-à-dire entre moto et cycliste, dont les silhouettes globales sont très proches une fois réduites en 64 par 64 pixels. En effet, à cette résolution, des détails discriminants comme le moteur ou le cadre fin d'un vélo deviennent difficiles à distinguer par les gradients HOG. La deuxième cause majeure provient des arrière-plans urbains très chargés, où des éléments parasites autour de l'objet perturbent l'extraction de contours et de textures."
+  },
+  {
+    "slide": 12,
+    "speaker": "ILBOUDO Leïla Chérifatou",
+    "title": "Prédictions & Outils",
+    "notes": "Pour illustrer concrètement le comportement de notre classifieur en conditions d'inférence, voici quatre prédictions réalisées sur des images inédites du jeu de test. Pour chaque vignette, notre pipeline extrait les variables, applique la sélection RF Importance et renvoie non seulement la classe prédite, mais aussi un pourcentage de confiance calibré — une information essentielle pour un système embarqué qui doit savoir quand une détection est incertaine. L'ensemble de cette chaîne reproductible a été développé en Python sous Google Colab, en combinant FiftyOne pour la collecte filtrée, OpenCV et scikit-image pour la vision, ainsi que scikit-learn et imbalanced-learn pour la modélisation."
+  },
+  {
+    "slide": 13,
+    "speaker": "ILBOUDO Leïla Chérifatou",
+    "title": "Livrable 3 & Conclusion",
+    "notes": "Pour conclure, ce Livrable 2 nous donne une base méthodologique rigoureuse : un dataset filtré sans fuite de données, un gain massif grâce à l'augmentation d'images, et un classifieur SVM optimisé atteignant 82,66 % d'accuracy et 0,79 de F1 macro sur le test. Pour le Livrable 3, nous avons identifié quatre axes d'amélioration directement guidés par notre analyse d'erreurs : l'optimisation systématique des hyperparamètres par GridSearchCV, le passage à des résolutions de 96×96 et 128×128 pixels pour mieux distinguer motos et cyclistes, une étude d'ablation entre HOG, HSV et LBP, et enfin la mise à l'épreuve de notre modèle sur des photos réelles prises dans les rues de Casablanca. Merci beaucoup pour votre attention, toute l'équipe est maintenant à votre disposition pour répondre à vos questions."
+  }
+];
+      const TOTAL = SLIDES.length;
+
+      const SPEAKER_COLORS = {
+        'Fahd SOULEYMANE':          { bg: 'rgba(70, 100, 245, 0.18)', fg: '#A8B9FF', bd: 'rgba(104, 130, 255, 0.38)' },
+        'Mahdi Mohamed Abdi':       { bg: 'rgba(18, 184, 176, 0.18)', fg: '#6CEAE2', bd: 'rgba(18, 184, 176, 0.38)' },
+        'Sylla Abdillahi':          { bg: 'rgba(139, 92, 246, 0.20)', fg: '#D2B8FF', bd: 'rgba(167, 139, 250, 0.38)' },
+        'ILBOUDO Leïla Chérifatou': { bg: 'rgba(16, 185, 129, 0.18)', fg: '#7BF1C8', bd: 'rgba(52, 211, 153, 0.38)' }
+      };
+
+      let currentSlide = 1;
+      let lastSeq = -1;
+      let slideStartTime = Date.now();
+      let pollInFlight = false;
+      let cmdInFlight = false;
+      let volumeKeysEnabled = true;
+      let lastKeySwitchAt = 0;
+      let silentAudio = null;
+      let audioUnlocked = false;
+
+      const statusPill = document.getElementById('statusPill');
+      const statusText = document.getElementById('statusText');
+      const progFill = document.getElementById('progFill');
+      const slideNum = document.getElementById('slideNum');
+      const timerBadge = document.getElementById('timerBadge');
+      const speakerTag = document.getElementById('speakerTag');
+      const speakerName = document.getElementById('speakerName');
+      const slideTitle = document.getElementById('slideTitle');
+      const nextPreview = document.getElementById('nextPreview');
+      const notesBox = document.getElementById('notesBox');
+      const notesContent = document.getElementById('notesContent');
+      const btnToggleNotes = document.getElementById('btnToggleNotes');
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const btnGrid = document.getElementById('btnGrid');
+      const btnCloseGrid = document.getElementById('btnCloseGrid');
+      const gridSheet = document.getElementById('gridSheet');
+      const gridList = document.getElementById('gridList');
+      const btnOptions = document.getElementById('btnOptions');
+      const btnCloseOptions = document.getElementById('btnCloseOptions');
+      const optionsSheet = document.getElementById('optionsSheet');
+      const btnToggleVolumeMode = document.getElementById('btnToggleVolumeMode');
+      const volStatusBadge = document.getElementById('volStatusBadge');
+      const btnResetSlide = document.getElementById('btnResetSlide');
+      const btnBlind = document.getElementById('btnBlind');
+      const blindPad = document.getElementById('blindPad');
+      const blindZone = document.getElementById('blindZone');
+      const btnCloseBlind = document.getElementById('btnCloseBlind');
+      const blindSlideLabel = document.getElementById('blindSlideLabel');
+      const blindTitleLabel = document.getElementById('blindTitleLabel');
+
+      function vibrate(pattern) {
+        try { if (navigator.vibrate) navigator.vibrate(pattern || 20); } catch (e) {}
+      }
+
+      function flashButton(btn) {
+        if (!btn) return;
+        btn.classList.add('flash');
+        setTimeout(function () { btn.classList.remove('flash'); }, 140);
+      }
+
+      function setStatus(mode, label) {
+        statusPill.className = 'status-pill' + (mode ? ' ' + mode : '');
+        statusText.textContent = label;
+      }
+
+      function createSilentWavDataUri() {
+        const sampleRate = 8000;
+        const numSamples = 4000;
+        const buffer = new ArrayBuffer(44 + numSamples * 2);
+        const view = new DataView(buffer);
+        function writeStr(offset, str) {
+          for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+        }
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + numSamples * 2, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, numSamples * 2, true);
+        let binary = '';
+        const bytes = new Uint8Array(buffer);
+        for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
+        return 'data:audio/wav;base64,' + btoa(binary);
+      }
+
+      function updateMediaSessionMeta() {
+        if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
+        const meta = SLIDES[currentSlide - 1] || SLIDES[0];
+        try {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: 'Slide ' + String(currentSlide).padStart(2, '0') + '/' + TOTAL + ' — ' + meta.title,
+            artist: meta.speaker,
+            album: 'PACTE Livrable 2 · HESTIM'
+          });
+          navigator.mediaSession.setActionHandler('nexttrack', function () {
+            if (volumeKeysEnabled) sendCommand('next');
+          });
+          navigator.mediaSession.setActionHandler('previoustrack', function () {
+            if (volumeKeysEnabled) sendCommand('prev');
+          });
+          navigator.mediaSession.setActionHandler('seekforward', function () {
+            if (volumeKeysEnabled) sendCommand('next');
+          });
+          navigator.mediaSession.setActionHandler('seekbackward', function () {
+            if (volumeKeysEnabled) sendCommand('prev');
+          });
+        } catch (e) {}
+      }
+
+      function unlockMediaControls() {
+        if (!volumeKeysEnabled || audioUnlocked) return;
+        try {
+          if (!silentAudio) {
+            silentAudio = new Audio(createSilentWavDataUri());
+            silentAudio.loop = true;
+            silentAudio.volume = 0.01;
+          }
+          const p = silentAudio.play();
+          if (p && p.then) {
+            p.then(function () {
+              audioUnlocked = true;
+              updateMediaSessionMeta();
+            }).catch(function () {});
+          }
+        } catch (e) {}
+      }
+
+      document.addEventListener('touchstart', unlockMediaControls, { passive: true });
+      document.addEventListener('click', unlockMediaControls, { passive: true });
+
+      function handleHardwareKey(e) {
+        if (!volumeKeysEnabled) return;
+        const k = e.key || '';
+        const c = e.code || '';
+        const kc = e.keyCode || e.which || 0;
+
+        const isVolUp = (
+          k === 'AudioVolumeUp' || k === 'VolumeUp' || c === 'AudioVolumeUp' ||
+          kc === 24 || kc === 175 || k === 'MediaTrackNext' ||
+          k === 'ArrowRight' || k === 'ArrowUp' || k === 'PageDown' || k === 'Enter' || k === ' '
+        );
+        const isVolDown = (
+          k === 'AudioVolumeDown' || k === 'VolumeDown' || c === 'AudioVolumeDown' ||
+          kc === 25 || kc === 174 || k === 'MediaTrackPrevious' ||
+          k === 'ArrowLeft' || k === 'ArrowDown' || k === 'PageUp'
+        );
+
+        if (!isVolUp && !isVolDown) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        const now = Date.now();
+        if (now - lastKeySwitchAt < 260) return;
+        lastKeySwitchAt = now;
+
+        if (isVolUp) {
+          flashButton(btnNext);
+          sendCommand('next');
+        } else if (isVolDown) {
+          flashButton(btnPrev);
+          sendCommand('prev');
+        }
+      }
+
+      window.addEventListener('keydown', handleHardwareKey, { capture: true });
+
+      const gridButtons = [];
+      SLIDES.forEach(function (s) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'grid-item';
+        b.innerHTML =
+          '<div class="g-num">SLIDE ' + String(s.slide).padStart(2, '0') + '</div>' +
+          '<div class="g-title">' + s.title + '</div>' +
+          '<div class="g-sp">' + s.speaker + '</div>';
+        b.addEventListener('click', function () {
+          gridSheet.classList.remove('open');
+          sendCommand('set', s.slide);
+        });
+        gridList.appendChild(b);
+        gridButtons.push(b);
+      });
+
+      function renderSlide(slideNumber, resetTimer) {
+        const clamped = Math.max(1, Math.min(TOTAL, slideNumber));
+        const changed = clamped !== currentSlide;
+        currentSlide = clamped;
+        if (changed || resetTimer) {
+          slideStartTime = Date.now();
+          updateTimer();
+        }
+
+        const meta = SLIDES[currentSlide - 1] || SLIDES[0];
+        slideNum.innerHTML = String(currentSlide).padStart(2, '0') + ' <span>/ ' + TOTAL + '</span>';
+        progFill.style.width = ((currentSlide / TOTAL) * 100).toFixed(2) + '%';
+        blindSlideLabel.textContent = 'Slide ' + String(currentSlide).padStart(2, '0') + ' / ' + TOTAL;
+        blindTitleLabel.textContent = meta.speaker + ' — ' + meta.title;
+
+        speakerName.textContent = meta.speaker;
+        const theme = SPEAKER_COLORS[meta.speaker];
+        if (theme) {
+          speakerTag.style.background = theme.bg;
+          speakerTag.style.color = theme.fg;
+          speakerTag.style.borderColor = theme.bd;
+        }
+
+        slideTitle.textContent = meta.title;
+        notesContent.textContent = meta.notes;
+
+        if (currentSlide < TOTAL) {
+          const nxt = SLIDES[currentSlide];
+          nextPreview.innerHTML = 'Suivante : <strong>' + String(nxt.slide).padStart(2, '0') + ' — ' + nxt.title + '</strong>';
+        } else {
+          nextPreview.innerHTML = '<strong>Dernière diapositive — Questions &amp; Réponses</strong>';
+        }
+
+        btnPrev.disabled = currentSlide <= 1;
+        btnNext.disabled = currentSlide >= TOTAL;
+
+        gridButtons.forEach(function (b, idx) {
+          b.classList.toggle('active', idx + 1 === currentSlide);
+        });
+
+        updateMediaSessionMeta();
+      }
+
+      function updateTimer() {
+        const sec = Math.floor((Date.now() - slideStartTime) / 1000);
+        const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+        const ss = String(sec % 60).padStart(2, '0');
+        timerBadge.textContent = '⏱ ' + mm + ':' + ss;
+        timerBadge.className = 'timer-badge' + (sec >= 60 ? ' over' : (sec >= 45 ? ' warn' : ''));
+      }
+      setInterval(updateTimer, 1000);
+      timerBadge.addEventListener('click', function () {
+        vibrate(15);
+        slideStartTime = Date.now();
+        updateTimer();
+      });
+
+      async function sendCommand(action, targetSlide) {
+        vibrate(action === 'prev' ? [18, 40, 18] : 24);
+        if (action === 'next' && currentSlide < TOTAL) {
+          renderSlide(currentSlide + 1, true);
+        } else if (action === 'prev' && currentSlide > 1) {
+          renderSlide(currentSlide - 1, true);
+        } else if (action === 'set' && targetSlide) {
+          renderSlide(targetSlide, true);
+        } else if (action === 'reset') {
+          renderSlide(1, true);
+        }
+
+        cmdInFlight = true;
+        setStatus('syncing', 'Synchronisation...');
+        try {
+          const sep = apiUrl.indexOf('?') === -1 ? '?' : '&';
+          let url = apiUrl + sep + 'action=' + encodeURIComponent(action) + '&total=' + TOTAL + '&source=phone&_t=' + Date.now();
+          if (targetSlide) url += '&slide=' + encodeURIComponent(targetSlide);
+
+          const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP');
+          const data = await res.json();
+          if (data && data.ok) {
+            lastSeq = typeof data.seq === 'number' ? data.seq : lastSeq;
+            renderSlide(parseInt(data.slide, 10) || currentSlide, false);
+            setStatus('', 'Connecté · Slide ' + currentSlide);
+          } else {
+            throw new Error('ERR');
+          }
+        } catch (err) {
+          setStatus('offline', 'Hors ligne');
+        } finally {
+          cmdInFlight = false;
+        }
+      }
+
+      async function pollState() {
+        if (pollInFlight || cmdInFlight) return;
+        pollInFlight = true;
+        try {
+          const sep = apiUrl.indexOf('?') === -1 ? '?' : '&';
+          const url = apiUrl + sep + 'action=get&_t=' + Date.now();
+          const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP');
+          const data = await res.json();
+          if (data && data.ok) {
+            const srvSlide = parseInt(data.slide, 10) || 1;
+            const srvSeq = typeof data.seq === 'number' ? data.seq : 0;
+            if (lastSeq === -1 || srvSeq > lastSeq) {
+              lastSeq = srvSeq;
+              renderSlide(srvSlide, false);
+            }
+            setStatus('', 'Connecté · Slide ' + currentSlide);
+          }
+        } catch (err) {
+          setStatus('offline', 'En attente...');
+        } finally {
+          pollInFlight = false;
+        }
+      }
+
+      btnNext.addEventListener('click', function () { sendCommand('next'); });
+      btnPrev.addEventListener('click', function () { sendCommand('prev'); });
+
+      btnToggleNotes.addEventListener('click', function () {
+        const collapsed = notesBox.classList.toggle('collapsed');
+        btnToggleNotes.textContent = collapsed ? 'Afficher' : 'Masquer';
+      });
+
+      let touchStartX = 0;
+      let touchStartY = 0;
+      btnBlind.addEventListener('click', function () {
+        vibrate(15);
+        blindPad.classList.add('open');
+      });
+      btnCloseBlind.addEventListener('click', function () {
+        blindPad.classList.remove('open');
+      });
+      blindZone.addEventListener('touchstart', function (e) {
+        if (!e.changedTouches || !e.changedTouches[0]) return;
+        touchStartX = e.changedTouches[0].clientX;
+        touchStartY = e.changedTouches[0].clientY;
+      }, { passive: true });
+      blindZone.addEventListener('touchend', function (e) {
+        if (!e.changedTouches || !e.changedTouches[0]) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (dx < -55 && Math.abs(dx) > Math.abs(dy)) {
+          sendCommand('prev');
+        } else if (Math.abs(dx) < 35 && Math.abs(dy) < 35) {
+          sendCommand('next');
+        }
+      });
+      blindZone.addEventListener('click', function () {
+        if ('ontouchstart' in window) return;
+        sendCommand('next');
+      });
+
+      btnGrid.addEventListener('click', function () { gridSheet.classList.add('open'); });
+      btnCloseGrid.addEventListener('click', function () { gridSheet.classList.remove('open'); });
+      gridSheet.addEventListener('click', function (e) { if (e.target === gridSheet) gridSheet.classList.remove('open'); });
+
+      btnOptions.addEventListener('click', function () { optionsSheet.classList.add('open'); });
+      btnCloseOptions.addEventListener('click', function () { optionsSheet.classList.remove('open'); });
+      optionsSheet.addEventListener('click', function (e) { if (e.target === optionsSheet) optionsSheet.classList.remove('open'); });
+
+      btnToggleVolumeMode.addEventListener('click', function () {
+        volumeKeysEnabled = !volumeKeysEnabled;
+        volStatusBadge.textContent = volumeKeysEnabled ? 'ACTIF' : 'OFF';
+        volStatusBadge.classList.toggle('on', volumeKeysEnabled);
+        btnToggleVolumeMode.textContent = volumeKeysEnabled
+          ? 'Touches Volume & Audio : ACTIVÉES'
+          : 'Touches Volume & Audio : DÉSACTIVÉES';
+        btnToggleVolumeMode.classList.toggle('primary', volumeKeysEnabled);
+        if (!volumeKeysEnabled && silentAudio) {
+          silentAudio.pause();
+          audioUnlocked = false;
+        } else if (volumeKeysEnabled) {
+          unlockMediaControls();
+        }
+      });
+
+      btnResetSlide.addEventListener('click', function () {
+        optionsSheet.classList.remove('open');
+        sendCommand('reset');
+      });
+
+      async function requestWakeLock() {
+        try {
+          if ('wakeLock' in navigator) {
+            await navigator.wakeLock.request('screen');
+          }
+        } catch (e) {}
+      }
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') {
+          requestWakeLock();
+          pollState();
+        }
+      });
+
+      renderSlide(1, true);
+      requestWakeLock();
+      pollState();
+      setInterval(pollState, 650);
+    })();
+  </script>
+</body>
+</html>
